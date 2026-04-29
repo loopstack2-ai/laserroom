@@ -1,0 +1,18 @@
+Options -Indexes
+
+# Block direct access to config
+<Files "config.php">
+    Order allow,deny
+    Deny from all
+</Files>
+
+# Block direct access to lib directory
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^lib/ - [F,L]
+</IfModule>
+
+# Security headers
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>

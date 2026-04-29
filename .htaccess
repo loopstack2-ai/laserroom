@@ -1,0 +1,217 @@
+# =============================================================================
+# .htaccess — The Laser Room Stratford
+# Apache config for Fasthosts Linux hosting
+# =============================================================================
+# IMPORTANT — READ BEFORE EDITING:
+#
+# 1. The HTTPS redirect block is COMMENTED OUT by default.
+#    Uncomment it ONLY after SSL is active in your Fasthosts control panel.
+#    Activating it before SSL is ready will break the site for all visitors.
+#
+# 2. This file must be uploaded to the web root (same folder as index.html).
+#
+# 3. Fasthosts requires Apache mod_rewrite, mod_deflate, and mod_headers —
+#    all are available on standard Fasthosts Linux hosting plans.
+# =============================================================================
+
+
+# ─── HTTPS REDIRECT ──────────────────────────────────────────────────────────
+# !! COMMENTED OUT BY DEFAULT !!
+# Uncomment the entire block below ONLY after SSL is confirmed active
+# in your Fasthosts control panel for thelaserroomstratford.co.uk
+# ─────────────────────────────────────────────────────────────────────────────
+# <IfModule mod_rewrite.c>
+#     RewriteEngine On
+#
+#     # Redirect everything to HTTPS www — uses fixed domain to avoid www.www bug
+#     RewriteCond %{HTTPS} off [OR]
+#     RewriteCond %{HTTP_HOST} !^www\. [NC]
+#     RewriteRule ^ https://www.thelaserroomstratford.co.uk%{REQUEST_URI} [R=301,L]
+# </IfModule>
+# ─────────────────────────────────────────────────────────────────────────────
+
+
+# ─── DIRECTORY BROWSING ───────────────────────────────────────────────────────
+# Prevent visitors from listing directory contents
+Options -Indexes
+
+
+# ─── SECURITY HEADERS ────────────────────────────────────────────────────────
+<IfModule mod_headers.c>
+    # Prevent MIME type sniffing
+    Header always set X-Content-Type-Options "nosniff"
+
+    # Block site from being embedded in iframes (clickjacking protection)
+    Header always set X-Frame-Options "SAMEORIGIN"
+
+    # Legacy XSS protection for older browsers
+    Header always set X-XSS-Protection "1; mode=block"
+
+    # Control referrer information sent to other sites
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+    # Permissions Policy — restrict access to sensitive browser APIs
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()"
+
+    # Remove the X-Powered-By header (don't advertise PHP version)
+    Header always unset X-Powered-By
+    Header unset X-Powered-By
+</IfModule>
+
+
+# ─── GZIP COMPRESSION ────────────────────────────────────────────────────────
+<IfModule mod_deflate.c>
+    # Compress HTML, CSS, JavaScript
+    AddOutputFilterByType DEFLATE text/html
+    AddOutputFilterByType DEFLATE text/css
+    AddOutputFilterByType DEFLATE text/javascript
+    AddOutputFilterByType DEFLATE application/javascript
+    AddOutputFilterByType DEFLATE application/x-javascript
+
+    # Compress XML and JSON
+    AddOutputFilterByType DEFLATE text/xml
+    AddOutputFilterByType DEFLATE application/xml
+    AddOutputFilterByType DEFLATE application/json
+
+    # Compress plain text and SVG
+    AddOutputFilterByType DEFLATE text/plain
+    AddOutputFilterByType DEFLATE image/svg+xml
+
+    # Compress web fonts
+    AddOutputFilterByType DEFLATE font/ttf
+    AddOutputFilterByType DEFLATE font/otf
+    AddOutputFilterByType DEFLATE font/woff
+    AddOutputFilterByType DEFLATE font/woff2
+    AddOutputFilterByType DEFLATE application/font-woff
+    AddOutputFilterByType DEFLATE application/font-woff2
+
+    # Don't compress already-compressed formats
+    SetEnvIfNoCase Request_URI \.(?:gif|jpe?g|png|webp|ico|gz|zip|bz2)$ no-gzip dont-vary
+</IfModule>
+
+
+# ─── BROWSER CACHING ─────────────────────────────────────────────────────────
+<IfModule mod_expires.c>
+    ExpiresActive On
+
+    # CSS, JavaScript — 30 days
+    ExpiresByType text/css                  "access plus 30 days"
+    ExpiresByType text/javascript           "access plus 30 days"
+    ExpiresByType application/javascript    "access plus 30 days"
+
+    # Images — 30 days
+    ExpiresByType image/jpeg                "access plus 30 days"
+    ExpiresByType image/png                 "access plus 30 days"
+    ExpiresByType image/gif                 "access plus 30 days"
+    ExpiresByType image/webp                "access plus 30 days"
+    ExpiresByType image/svg+xml             "access plus 30 days"
+    ExpiresByType image/x-icon              "access plus 30 days"
+
+    # Web fonts — 30 days
+    ExpiresByType font/ttf                  "access plus 30 days"
+    ExpiresByType font/otf                  "access plus 30 days"
+    ExpiresByType font/woff                 "access plus 30 days"
+    ExpiresByType font/woff2                "access plus 30 days"
+    ExpiresByType application/font-woff     "access plus 30 days"
+    ExpiresByType application/font-woff2    "access plus 30 days"
+
+    # HTML — no cache (always fetch fresh)
+    ExpiresByType text/html                 "access plus 0 seconds"
+</IfModule>
+
+# No-cache for HTML and PHP responses
+<IfModule mod_headers.c>
+    <FilesMatch "\.(html|htm|php)$">
+        Header set Cache-Control "no-cache, no-store, must-revalidate"
+        Header set Pragma "no-cache"
+        Header set Expires "0"
+    </FilesMatch>
+</IfModule>
+
+
+# ─── BLOCK VULNERABILITY SCANNERS ────────────────────────────────────────────
+# Block requests from known malicious scanning tools by User-Agent
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    RewriteCond %{HTTP_USER_AGENT} (sqlmap|nikto|nmap|masscan|dirbuster|gobuster|wfuzz|hydra|acunetix|nessus|openvas|w3af|skipfish|havij|pangolin|whcc|jbrofuzz|fimap|grabber) [NC]
+    RewriteRule .* - [F,L]
+
+    RewriteCond %{HTTP_USER_AGENT} (zgrab|zmeu|morfeus|libwww-perl|python-requests\/0\.|curl\/7\.[0-5]) [NC]
+    RewriteRule .* - [F,L]
+</IfModule>
+
+# Alternatively, block via SetEnvIf for scanners not needing rewrite
+<IfModule mod_setenvif.c>
+    SetEnvIfNoCase User-Agent "sqlmap"      bad_bot
+    SetEnvIfNoCase User-Agent "nikto"       bad_bot
+    SetEnvIfNoCase User-Agent "nmap"        bad_bot
+    SetEnvIfNoCase User-Agent "masscan"     bad_bot
+    SetEnvIfNoCase User-Agent "dirbuster"   bad_bot
+    SetEnvIfNoCase User-Agent "gobuster"    bad_bot
+    SetEnvIfNoCase User-Agent "wfuzz"       bad_bot
+    SetEnvIfNoCase User-Agent "acunetix"    bad_bot
+    SetEnvIfNoCase User-Agent "nessus"      bad_bot
+    SetEnvIfNoCase User-Agent "openvas"     bad_bot
+    SetEnvIfNoCase User-Agent "zgrab"       bad_bot
+    SetEnvIfNoCase User-Agent "zmeu"        bad_bot
+    SetEnvIfNoCase User-Agent "morfeus"     bad_bot
+    <Limit GET POST HEAD>
+        Order Allow,Deny
+        Allow from all
+        Deny from env=bad_bot
+    </Limit>
+</IfModule>
+
+
+# ─── BLOCK ACCESS TO SENSITIVE FILES ─────────────────────────────────────────
+# Deny direct access to .htaccess itself
+<Files ".htaccess">
+    Order Allow,Deny
+    Deny from all
+</Files>
+
+# Deny access to .env files (environment config — never upload these anyway)
+<Files ".env">
+    Order Allow,Deny
+    Deny from all
+</Files>
+
+# Deny access to any .log files
+<FilesMatch "\.log$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# Deny access to .json files — EXCEPT sitemap.xml (it's XML, not JSON)
+# Blocks package.json, composer.json, etc. if accidentally uploaded
+<FilesMatch "\.json$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# Deny access to backup/temp files
+<FilesMatch "\.(bak|backup|tmp|swp|old|orig|sql|db)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+
+# ─── CUSTOM 404 ERROR PAGE ────────────────────────────────────────────────────
+# Redirect all 404 Not Found errors to the home page
+ErrorDocument 404 /index.html
+
+
+# ─── PHP SECURITY SETTINGS ───────────────────────────────────────────────────
+# Hide PHP version from HTTP headers
+<IfModule mod_php7.c>
+    php_flag expose_php Off
+</IfModule>
+<IfModule mod_php8.c>
+    php_flag expose_php Off
+</IfModule>
+
+
+# =============================================================================
+# End of .htaccess — The Laser Room Stratford
+# =============================================================================

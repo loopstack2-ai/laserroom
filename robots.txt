@@ -1,0 +1,13 @@
+# robots.txt — The Laser Room Stratford
+# https://www.thelaserroomstratford.co.uk
+
+User-agent: *
+Allow: /
+
+# No need to index the contact form handler
+Disallow: /contact.php
+
+# No need to index asset files
+Disallow: /assets/
+
+Sitemap: https://www.thelaserroomstratford.co.uk/sitemap.xml

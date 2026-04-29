@@ -1,0 +1,20 @@
+# ── Credentials — NEVER commit these ─────────────────────────
+booking/config.php
+
+# ── Security utilities — delete after use, never commit ───────
+generate_password_hash.php
+
+# ── Supabase CLI temp files ────────────────────────────────────
+supabase/.temp/
+
+# ── OS / editor noise ─────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# ── Stripe PHP SDK (download separately per DEPLOYMENT_GUIDE) ─
+booking/lib/stripe/

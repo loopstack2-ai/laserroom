@@ -1,0 +1,38 @@
+{
+  "project": "The Laser Room Stratford — Website Rebuild",
+  "domain": "thelaserroomstratford.co.uk",
+  "host": "Fasthosts Linux Apache",
+  "current_stage": "complete",
+  "completed_date": "2026-04-02",
+  "stages": {
+    "planning":                    { "status": "complete", "approved": true },
+    "backend":                     { "status": "complete", "approved": true },
+    "css_js":                      { "status": "complete", "approved": true },
+    "home":                        { "status": "complete", "approved": true },
+    "treatments":                  { "status": "complete", "approved": true },
+    "individual_treatment_pages":  { "status": "complete", "approved": true },
+    "prices":                      { "status": "complete", "approved": true },
+    "about":                       { "status": "complete", "approved": true },
+    "faq":                         { "status": "complete", "approved": true },
+    "contact":                     { "status": "complete", "approved": true },
+    "polish":                      { "status": "complete", "approved": true },
+    "qa_final":                    { "status": "complete", "approved": true },
+    "deployment":                  { "status": "ready", "approved": false }
+  },
+  "pages_built": [
+    "index.html", "treatments.html", "laser-hair-removal.html",
+    "laser-tattoo-removal.html", "dermaplane-microneedling.html",
+    "carbon-laser-facial.html", "seven-in-one-facial.html",
+    "prices.html", "about.html", "faq.html", "contact.html",
+    "privacy.html", "terms.html"
+  ],
+  "backend_files": ["contact.php", ".htaccess", "robots.txt", "sitemap.xml"],
+  "assets": ["assets/css/style.css", "assets/js/main.js"],
+  "pending": [
+    "Real photography (assets/images/)",
+    "Real testimonials (index.html)",
+    "og:image meta tags (all pages)",
+    "Uncomment HTTPS redirect in .htaccess after SSL confirmed",
+    "Google Maps embed (live iframe)"
+  ]
+}
